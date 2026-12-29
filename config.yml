@@ -106,9 +106,14 @@ sex:
   # references.host_fasta. Getting it wrong is caught, not silently tolerated: contig names
   # named here but absent from the reference are reported and the call is withheld.
   #
-  # The default pairs with host.species: human. A MOUSE run changes BOTH together:
-  #   host:  {species: mouse}        sex: {reference: grcm39}
-  # and a mismatch between the two prints a warning at parse time.
+  # The default pairs with host.species: human. A MOUSE sex call needs the reads mapped to
+  # GRCm39, the only reference the thresholds were calibrated on, so it changes THREE things:
+  #   host: {species: mouse}   sex: {reference: grcm39}   references.host_fasta: GRCm39
+  # A mismatch between host.species and sex.reference prints a warning at parse time.
+  # With the default T2T host reference a mouse run cannot be sexed: the C57BL/6J T2T
+  # assembly (GCA_964188535.1) has no chrX or chrY molecule, so there is no contig set to
+  # count. Either set sex.enabled: false, or use GRCm39 - and then use it for the whole
+  # dataset, because mixing host references makes host-removal rates incomparable.
   reference: chm13v2
 
   # The operating point, frozen 2026-12-24 on 439 mouse CRAMs. 84% of samples called, 98.4%

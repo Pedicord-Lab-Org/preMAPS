@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetch preMAPS reference data. Nothing large is vendored in the repository.
 #
-#   bash scripts/fetch_refs.sh panel  [DIR]   # mitogenome panel (Zenodo)
+#   bash scripts/fetch_refs.sh panel  [DIR]   # mitogenome panel (GitHub release panel-v1.0)
 #   bash scripts/fetch_refs.sh mouse  [DIR]   # mouse T2T (ENA PRJEB47108)
 #   bash scripts/fetch_refs.sh human  [DIR]   # human T2T-CHM13v2 (NCBI)
 #
@@ -26,9 +26,9 @@ case $WHAT in
 panel)
     mkdir -p "$DIR/panel"
     echo "fetching mitogenome panel (8.6 MB)..."
-    # While the repository is private, release assets are not publicly downloadable
-    # and curl gets a 404. gh uses the authenticated token, so prefer it; plain curl
-    # is the fallback and is what works once the repository is public.
+    # The release assets are public, so plain curl is enough. gh is used first only
+    # when it is installed and logged in (it also handles a fork or a private mirror
+    # set through PREMAPS_PANEL_REPO).
     if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
         gh release download "$PANEL_TAG" --repo "$PANEL_REPO" \
            --pattern 'mito_lean.fa.gz' --pattern 'acc2genus.tsv' \

@@ -1,20 +1,28 @@
 # preMAPS
 
-Pre-assembly metagenome QC, host removal, and sample-provenance screening.
+Pre-assembly metagenome QC, host removal, sample-provenance screening and host sex
+determination.
 
-preMAPS answers three questions about a metagenome before you assemble it:
+preMAPS answers four questions about a metagenome before you assemble it:
 
-1. **Is the read QC and host removal right?** — `trim_galore`, then one `bwa-mem2` pass
-   that splits host from microbial reads, keeping the host reads as CRAM.
+1. **Is the read QC and host removal right?** *(modules 1–2)* — `trim_galore`, then one
+   `bwa-mem2` pass that splits host from microbial reads. A non-human host's reads are
+   kept as CRAM; a human host's are counted and discarded without ever reaching disk
+   (invariant I9).
 2. **Does this sample contain a non-host eukaryote, and is it the species it claims to
-   be?** — reads are screened against a curated mitogenome panel and reported per genus
-   and species, so a mis-trapped animal, a human-contaminated library, a parasite or a
-   mislabelled sample shows up as a flag.
-3. **Are two samples from the same animal?** — *not implemented in v0.1; see
-   [`docs/MODULE4.md`](docs/MODULE4.md).*
+   be?** *(module 3)* — reads are screened against a curated mitogenome panel and
+   reported per genus and species, so a mis-trapped animal, a human-contaminated
+   library, a parasite or a mislabelled sample shows up as a flag.
+3. **Are two samples from the same animal?** *(module 4)* — *not implemented in v0.1;
+   see [`docs/MODULE4.md`](docs/MODULE4.md).*
+4. **What sex is the host?** *(module 5)* — chrX, chrY and autosome reads are counted
+   **in the stream**, as the host alignments go past, so this runs even for a human host
+   where I9 leaves no CRAM to count afterwards. Counts are always reported; a call is
+   emitted only against a reference the shipped thresholds were calibrated on. See
+   [`docs/SEX.md`](docs/SEX.md), including why chrY alone is not enough.
 
 A Snakemake 9 workflow. Host removal uses `bwa-mem2`; the mitogenome screen uses
-`minimap2 -x sr`.
+`minimap2 -x sr`. Module 5's counts and call are columns of `qc_summary.tsv`.
 
 ---
 
@@ -311,7 +319,7 @@ Nothing large is kept in the repository.
 
 | asset | size | where |
 |---|---|---|
-| Mitogenome panel | 8.6 MB gz | Zenodo, mirrored as a GitHub Release asset |
+| Mitogenome panel | 8.6 MB gz | GitHub Release asset ([`panel-v1.0`](https://github.com/bhimbbiswa/preMAPS/releases/tag/panel-v1.0)) |
 | `acc2genus.tsv` | 85 KB | in the repository |
 | Host genomes | GB | fetched from ENA / NCBI |
 | `.mmi` and `bwa-mem2` indexes | 87 MB+ | built locally |

@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.1.0 (unreleased)
+## v0.1.0 (2026-12-29)
 
 **New module 5 — sex determination from host reads.** preMAPS already aligns every read to
 the host genome, so the sex chromosomes come for free; they were being discarded. Module 5

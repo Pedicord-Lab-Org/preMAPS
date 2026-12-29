@@ -170,7 +170,14 @@ including positive calls, so a table of calls can be audited without re-running 
 
 See the `sex:` block in `config.yml`. `sex.reference` must name the entry in `sex.contigs`
 matching `references.host_fasta`; a mismatch with `host.species` prints a warning at parse
-time. Set `sex.enabled: false` to restore the pre-module-5 behaviour exactly — no fifo at all
+time.
+
+**Sexing a mouse needs GRCm39 as the host reference, not the default T2T.** Set
+`host.species: mouse`, `sex.reference: grcm39` and point `references.host_fasta` /
+`host_bwa_index` at GRCm39. The default host reference cannot sex a mouse, because the
+C57BL/6J T2T assembly has no chrX or chrY molecule (see above); with it, set
+`sex.enabled: false`. Use one host reference for a whole dataset - mixing them makes the
+host-removal rates incomparable. Set `sex.enabled: false` to restore the pre-module-5 behaviour exactly — no fifo at all
 for a human host.
 
 ## Tests
