@@ -7,8 +7,7 @@ preMAPS answers four questions about a metagenome before you assemble it:
 
 1. **Is the read QC and host removal right?** *(modules 1–2)* — `trim_galore`, then one
    `bwa-mem2` pass that splits host from microbial reads. A non-human host's reads are
-   kept as CRAM; a human host's are counted and discarded without ever reaching disk
-   (invariant I9).
+   kept as CRAM; a human host's are counted and discarded without ever reaching disk.
 2. **Does this sample contain a non-host eukaryote, and is it the species it claims to
    be?** *(module 3)* — reads are screened against a curated mitogenome panel and
    reported per genus and species, so a mis-trapped animal, a human-contaminated
@@ -17,7 +16,7 @@ preMAPS answers four questions about a metagenome before you assemble it:
    see [`docs/MODULE4.md`](docs/MODULE4.md).*
 4. **What sex is the host?** *(module 5)* — chrX, chrY and autosome reads are counted
    **in the stream**, as the host alignments go past, so this runs even for a human host
-   where I9 leaves no CRAM to count afterwards. Counts are always reported; a call is
+   where no host read is saved and there is no CRAM to count afterwards. Counts are always reported; a call is
    emitted only against a reference the shipped thresholds were calibrated on. See
    [`docs/SEX.md`](docs/SEX.md), including why chrY alone is not enough.
 
@@ -43,23 +42,32 @@ conda activate premaps
 bash scripts/fetch_refs.sh panel
 ```
 
-This downloads the panel from the GitHub release and builds the minimap2 index. 
+This downloads the panel from the GitHub release, checks it against
+`resources/MANIFEST.sha256`, and builds the minimap2 index. The index is built locally
+rather than distributed, because a `.mmi` is tied to the minimap2 version that wrote it.
 
-Build the index locally as shown; it is not distributed, because a `.mmi` is tied to
-the minimap2 version that wrote it.
-
-If you are starting from raw reads, also fetch a host genome:
+If you are starting from raw reads, also fetch a host genome. Nothing is downloaded
+during a run, so do this once beforehand:
 
 ```bash
-bash scripts/fetch_refs.sh human      # or: mouse
-bwa-mem2 index resources/host/<your_host>.fna
+bash scripts/fetch_refs.sh human      # human samples (the default)
+bwa-mem2 index resources/host/T2T-CHM13v2_PhiX.fna
+
+bash scripts/fetch_refs.sh mouse      # mouse samples
+bwa-mem2 index resources/host/GRCm39_PhiX.fna
 ```
 
-`fetch_refs.sh human` builds the default host reference,
-`resources/host/T2T-CHM13v2_PhiX.fna`: the **unmasked** T2T-CHM13v2.0 from NCBI with PhiX
-appended. It refuses a human genome containing N bases, because CHM13v2.0 is gapless and N
-runs mean a masked copy. **Do not use a eukaryote-masked human genome as the host
-reference** (see [Scope](#scope)).
+Both download from NCBI, check the file against NCBI's own md5 checksum, append PhiX, and
+check that the chromosomes module 5 needs are present.
+
+| | file | genome | use with |
+|---|---|---|---|
+| `human` | `T2T-CHM13v2_PhiX.fna` | **unmasked** T2T-CHM13v2.0 (GCA_009914755.4) + PhiX | the default `config.yml` |
+| `mouse` | `GRCm39_PhiX.fna` | GRCm39 (GCF_000001635.27) + PhiX, the reference MGBC was filtered with | `host.species: mouse`, `sex.reference: grcm39`, and `references.host_fasta` / `host_bwa_index` pointed at this file |
+
+`fetch_refs.sh human` refuses a human genome containing N bases, because CHM13v2.0 is
+gapless and N runs mean a masked copy. **Do not use a eukaryote-masked human genome as the
+host reference** (see [Scope](#scope)).
 
 ### Step 2 — write `samples.tsv`
 
@@ -128,7 +136,7 @@ SRR0000002   500011          0                                   ok
 | `clean/<sample>_clean_{1,2}.fastq.gz` | host-removed reads, ready to assemble |
 | `host/<sample>.host_split.tsv` | host, weak-kept and clean read/base counts (always written) |
 | `trim/<sample>_trimming_report.txt` | Trim Galore's report for **both** mates |
-| `host/<sample>.cram` | the host reads — **only for a non-human host** (invariant I9) |
+| `host/<sample>.cram` | the host reads — **only for a non-human host**; never written for a human host |
 | `mito/<sample>.genus.tsv` | per-sample genus table |
 | `logs/<rule>/<sample>.log` | per-rule logs |
 
@@ -137,7 +145,7 @@ reads that align to the host are identifiable human genomic data, so with the de
 `host.species: human` they are counted in `host/<sample>.host_split.tsv` and then
 discarded — no CRAM output is declared and the host stream never reaches the disk.
 Set `host.species` to `mouse`, `rat` or `other` to keep it. The read counts are the
-same either way. See [invariant I9](docs/INVARIANTS.md).
+same either way. (Developers: this is rule I9 in [`docs/INVARIANTS.md`](docs/INVARIANTS.md).)
 
 ### Read accounting
 
@@ -268,8 +276,7 @@ samples.tsv ──▶ trim ─────────▶ host_split ───�
 ```
 
 Module 5 counts the sex chromosomes **in the stream**, so it also runs on a human host, where
-invariant I9 means no host read is ever written to disk and there is no CRAM to count
-afterwards. See [`docs/SEX.md`](docs/SEX.md) — including why chrY alone is not enough.
+no host read is ever written to disk and there is no CRAM to count afterwards. See [`docs/SEX.md`](docs/SEX.md) — including why chrY alone is not enough.
 
 In `clean` mode, modules 1–2 are skipped and `qc_summary.tsv` is not produced, so a run
 is never credited with QC it did not perform.
@@ -352,7 +359,7 @@ preMAPS is built for **human samples**, and the default host reference is human
 (**unmasked** T2T-CHM13v2 + PhiX). Host reads are therefore treated as identifiable human
 genomic data: they are counted and discarded, never written out. A non-human host
 (`host.species: mouse | rat | other`) restores the kept `host/<sample>.cram`, because
-retaining host reads is only acceptable when they are not human. Invariant I9.
+retaining host reads is only acceptable when they are not human.
 
 **The human reference must be unmasked.** A eukaryote-masked genome (for example one made
 with `hostile mask`) improves fungal read retention on a mouse host, but on a human host it
@@ -360,8 +367,8 @@ is the wrong trade: a human read from a masked locus has nothing to align to and
 microbial. On simulated 2x150 pairs, 39% of human reads from the masked loci survived a
 masked CHM13v2 index, against 0.34% for the unmasked one.
 
-**Clean reads from a human sample are human-depleted, not human-free.** I9 is about the
-host stream: reads that align to the host are never written. It does not mean that no human
+**Clean reads from a human sample are human-depleted, not human-free.** The rule above is about the
+host reads: reads that align to the host are never written. It does not mean that no human
 read reaches `clean/`. No single alignment pass removes every human read. In the same
 simulation, 0.0855% of human read pairs (about 1 in 1,170) survived even the unmasked
 index. Those tests used Hostile/Bowtie2 indexes, not preMAPS's `bwa-mem2` pass, so they show

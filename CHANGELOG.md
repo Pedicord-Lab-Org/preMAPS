@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.1.3 (2026-12-31)
+
+**`fetch_refs.sh mouse` now builds the mouse host reference.** It writes
+`resources/host/GRCm39_PhiX.fna`: GRCm39 (RefSeq GCF_000001635.27) + PhiX174 NC_001422.1,
+the reference the MGBC catalogue was host-filtered with and the one module 5 is calibrated
+on. Checked against MGBC's own GRCm39 + PhiX: the same 62 sequences, lengths and sequence.
+Previously `mouse` printed instructions for the mouse T2T assembly (which cannot sex a
+mouse) and exited with an error, and referred to a `--skip-download` option that did not
+exist. Use it with `host.species: mouse` and `sex.reference: grcm39`.
+
+**Host downloads are checksum-verified.** `human` and `mouse` now check the genome against
+NCBI's own `md5checksums.txt` (an existing download is reused but still checked), check
+that PhiX is the 5,386 bp NC_001422.1, and require chrX, chrY and chr1 to appear exactly
+once. The human genome file is now kept under NCBI's own name,
+`GCA_009914755.4_T2T-CHM13v2.0_genomic.fna.gz`.
+
+**`fetch_refs.sh panel` verified nothing, then failed.** `resources/MANIFEST.sha256` lists
+`mito_lean.fa.gz` and `acc2genus.tsv`, but the check ran in `resources/` after the files had
+been saved to `resources/panel/` and the `.gz` unpacked. Nothing matched, and `sha256sum
+--ignore-missing` then exits 1 ("no file was verified"), so step 1 of the README ended in an
+error even though the panel was built. The check now runs in `resources/panel/`, before
+unpacking. The release assets themselves were always correct: both match the manifest.
+
+**README.** The human-reads rule is described in plain words instead of "invariant I9" (the
+numbered rules stay in `docs/INVARIANTS.md` and the code), and the install section lists
+both host references and how to point `config.yml` at the mouse one.
+
+No pipeline code changed.
+
 ## v0.1.2 (2026-12-31)
 
 **The default human host reference is now one `fetch_refs.sh` actually builds, and it is

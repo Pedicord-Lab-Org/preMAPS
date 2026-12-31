@@ -4,15 +4,17 @@ outdir: results
 start_from: raw      # raw | clean  (see Snakefile)
 
 references:
-  # Host genomes are NOT redistributed with preMAPS; fetch them with
-  #   bash scripts/fetch_refs.sh <mouse|human> <dir>
-  # T2T is the default. If you are adding samples to an existing dataset, use
-  # whichever genome that dataset was filtered with instead: mixing reference
-  # versions within one dataset makes host-removal rates incomparable.
+  # Host genomes are NOT redistributed with preMAPS; build them once with
+  #   bash scripts/fetch_refs.sh human   ->  resources/host/T2T-CHM13v2_PhiX.fna
+  #   bash scripts/fetch_refs.sh mouse   ->  resources/host/GRCm39_PhiX.fna
+  # then `bwa-mem2 index` the file. If you are adding samples to an existing dataset, use
+  # whichever genome that dataset was filtered with: mixing reference versions within one
+  # dataset makes host-removal rates incomparable (MGBC used GRCm39 + PhiX).
   #
-  # The default is UNMASKED T2T-CHM13v2 + PhiX, built by `fetch_refs.sh human`. Never point
-  # this at a eukaryote-masked human genome: human reads from the masked loci cannot align
-  # to it and end up in the clean reads (see README "Scope").
+  # The default is UNMASKED T2T-CHM13v2 + PhiX, for human samples. Never point this at a
+  # eukaryote-masked human genome: human reads from the masked loci cannot align to it and
+  # end up in the clean reads (see README "Scope"). For mouse samples use GRCm39_PhiX.fna
+  # and also set host.species: mouse and sex.reference: grcm39.
   host_fasta: resources/host/T2T-CHM13v2_PhiX.fna
   host_bwa_index: resources/host/T2T-CHM13v2_PhiX.fna
 
@@ -112,12 +114,13 @@ sex:
   #
   # The default pairs with host.species: human. A MOUSE sex call needs the reads mapped to
   # GRCm39, the only reference the thresholds were calibrated on, so it changes THREE things:
-  #   host: {species: mouse}   sex: {reference: grcm39}   references.host_fasta: GRCm39
-  # A mismatch between host.species and sex.reference prints a warning at parse time.
-  # With the default T2T host reference a mouse run cannot be sexed: the C57BL/6J T2T
-  # assembly (GCA_964188535.1) has no chrX or chrY molecule, so there is no contig set to
-  # count. Either set sex.enabled: false, or use GRCm39 - and then use it for the whole
-  # dataset, because mixing host references makes host-removal rates incomparable.
+  #   host: {species: mouse}   sex: {reference: grcm39}
+  #   references.host_fasta / host_bwa_index: resources/host/GRCm39_PhiX.fna
+  # (`fetch_refs.sh mouse` builds that file). A mismatch between host.species and
+  # sex.reference prints a warning at parse time. Do not use the mouse T2T assembly
+  # (C57BL/6J, GCA_964188535.1) to sex mice: it has no chrX or chrY molecule, so there is
+  # no contig set to count. Use one host reference for the whole dataset, because mixing
+  # them makes host-removal rates incomparable.
   reference: chm13v2
 
   # The operating point, frozen 2026-12-24 on 439 mouse CRAMs. 84% of samples called, 98.4%
