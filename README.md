@@ -43,9 +43,7 @@ conda activate premaps
 bash scripts/fetch_refs.sh panel
 ```
 
-This downloads the panel from the GitHub release and builds the minimap2 index. The
-index is built locally rather than distributed, because a `.mmi` is tied to the
-minimap2 version that wrote it.
+This downloads the panel from the GitHub release and builds the minimap2 index. 
 
 Build the index locally as shown; it is not distributed, because a `.mmi` is tied to
 the minimap2 version that wrote it.
