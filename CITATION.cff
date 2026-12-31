@@ -9,13 +9,12 @@ authors:
     affiliation: "Pedicord Lab"
     alias: bhimbbiswa
     # email: omitted on purpose; see README "Authorship and attribution"
-# The repository as it is published today. If preMAPS is later forked into the lab
-# organisation, change this URL at the same time: a citation that resolves to nothing
-# is worse than one pointing at a personal account.
-repository-code: "https://github.com/bhimbbiswa/preMAPS"
+# Transferred from github.com/bhimbbiswa/preMAPS to the lab organisation on 2026-12-31.
+# GitHub redirects the old URL, so v0.1.0 citations and downloads keep resolving.
+repository-code: "https://github.com/Pedicord-Lab-Org/preMAPS"
 license: MIT
-version: 0.1.0
-date-released: "2026-12-29"
+version: 0.1.1
+date-released: "2026-12-31"
 keywords:
   - metagenomics
   - quality control

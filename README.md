@@ -29,7 +29,7 @@ A Snakemake 9 workflow. Host removal uses `bwa-mem2`; the mitogenome screen uses
 ## Install
 
 ```bash
-git clone https://github.com/bhimbbiswa/preMAPS.git
+git clone https://github.com/Pedicord-Lab-Org/preMAPS.git
 cd preMAPS
 mamba env create -f envs/premaps.yml
 conda activate premaps
@@ -319,7 +319,7 @@ Nothing large is kept in the repository.
 
 | asset | size | where |
 |---|---|---|
-| Mitogenome panel | 8.6 MB gz | GitHub Release asset ([`panel-v1.0`](https://github.com/bhimbbiswa/preMAPS/releases/tag/panel-v1.0)) |
+| Mitogenome panel | 8.6 MB gz | GitHub Release asset ([`panel-v1.0`](https://github.com/Pedicord-Lab-Org/preMAPS/releases/tag/panel-v1.0)) |
 | `acc2genus.tsv` | 85 KB | in the repository |
 | Host genomes | GB | fetched from ENA / NCBI |
 | `.mmi` and `bwa-mem2` indexes | 87 MB+ | built locally |

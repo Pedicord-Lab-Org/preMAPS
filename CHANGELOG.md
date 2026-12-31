@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.1 (2026-12-31)
+
+**preMAPS moved to the lab organisation:** <https://github.com/Pedicord-Lab-Org/preMAPS>.
+No code or behaviour changed. The repository URL is updated in `README.md`, `CITATION.cff`
+and the default panel download in `scripts/fetch_refs.sh`. The `panel-v1.0` release assets
+are unchanged, and the old `github.com/bhimbbiswa/preMAPS` URLs redirect, so a v0.1.0
+checkout still fetches the panel.
+
 ## v0.1.0 (2026-12-29)
 
 **New module 5 — sex determination from host reads.** preMAPS already aligns every read to

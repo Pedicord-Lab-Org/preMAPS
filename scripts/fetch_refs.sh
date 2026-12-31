@@ -12,10 +12,10 @@ set -euo pipefail
 WHAT=${1:?usage: fetch_refs.sh <panel|mouse|human> [dir]}
 DIR=${2:-resources}
 UA="preMAPS/0.1"
-PANEL_REPO="${PREMAPS_PANEL_REPO:-bhimbbiswa/preMAPS}"
+PANEL_REPO="${PREMAPS_PANEL_REPO:-Pedicord-Lab-Org/preMAPS}"
 PANEL_TAG="${PREMAPS_PANEL_TAG:-panel-v1.0}"
-PANEL_URL="${PREMAPS_PANEL_URL:-https://github.com/bhimbbiswa/preMAPS/releases/download/panel-v1.0/mito_lean.fa.gz}"
-PANEL_MAP_URL="${PREMAPS_PANEL_MAP_URL:-https://github.com/bhimbbiswa/preMAPS/releases/download/panel-v1.0/acc2genus.tsv}"
+PANEL_URL="${PREMAPS_PANEL_URL:-https://github.com/Pedicord-Lab-Org/preMAPS/releases/download/panel-v1.0/mito_lean.fa.gz}"
+PANEL_MAP_URL="${PREMAPS_PANEL_MAP_URL:-https://github.com/Pedicord-Lab-Org/preMAPS/releases/download/panel-v1.0/acc2genus.tsv}"
 
 get() {  # get <url> <outfile>
     curl -fsSL -A "$UA" --retry 8 --retry-connrefused --retry-delay 15 \
