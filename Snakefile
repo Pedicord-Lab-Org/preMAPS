@@ -518,8 +518,13 @@ if START == "raw":
             elif r["hits_total"] == 0:
                 # no mitochondrial reads at all: too shallow, or already host-depleted
                 verdict = "CANNOT_DETERMINE(no mitochondrial reads)"
-            elif got == 0:
+            elif got == 0 and int(r["top_hits"]) >= params.min_hits:
                 verdict = f"MISMATCH(top={top})"
+            elif got == 0:
+                # a handful of stray reads from another species is not evidence that
+                # the sample is not the declared host
+                verdict = (f"CANNOT_DETERMINE(only {int(r['hits_total'])} mitochondrial "
+                           f"reads, need {params.min_hits})")
             else:
                 verdict = (f"CANNOT_DETERMINE(only {got} {want} reads, "
                            f"need {params.min_hits})")

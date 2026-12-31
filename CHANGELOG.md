@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.1.4 (2026-12-31)
+
+Found by an end-to-end test of v0.1.3 from a fresh clone (two public lab-mouse runs, mouse
+and human host settings).
+
+**The host check called MISMATCH from a single read.** On a host-depleted mouse sample
+with one Sarcophilus mitochondrial read out of 500,020 screened and no mouse reads,
+`report/host_check.tsv` said `MISMATCH(top=Sarcophilus)`. A MISMATCH now needs as many
+reads from the other species as a CONFIRMED needs from the declared host
+(`host_check.min_hits_to_confirm`, default 10); fewer gives
+`CANNOT_DETERMINE(only N mitochondrial reads, need 10)`.
+
+**README run commands no longer use `--use-conda`.** Snakemake 9 refuses `--use-conda`
+with conda older than 24.7.1, so the documented command failed before any job on such
+systems. Every tool is already in the `premaps` environment; run Snakemake from inside it.
+
+**`config.yml` pointed to a test that does not exist** (`test/test_host_rescue.sh`). The
+comment now states the host rule and why it should not be loosened.
+
 ## v0.1.3 (2026-12-31)
 
 **`fetch_refs.sh mouse` now builds the mouse host reference.** It writes

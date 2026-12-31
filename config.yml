@@ -52,9 +52,12 @@ host:
   # cost you a CRAM you wanted - never leak one you did not.
   species: human
 
-  # The weak-alignment rescue (invariant I3). Do not loosen without re-running
-  # test/test_host_rescue.sh - these values decide whether bacterial reads
-  # sharing a short stretch with the host survive.
+  # The weak-alignment rescue (invariant I3, docs/INVARIANTS.md): a read is host only
+  # if it matches >= min_match_bp bases OR >= min_match_frac of its length, with
+  # divergence <= max_divergence. Weaker alignments stay in the clean reads, so a
+  # bacterial or fungal read sharing a short stretch with the host is kept.
+  # Raising min_match_bp keeps MORE host-derived reads in clean/; for a human host
+  # that means more human sequence in the output. Leave these values as they are.
   min_match_bp: 60
   min_match_frac: 0.8
   max_divergence: 0.05
@@ -69,7 +72,7 @@ host_check:
   # mitochondria, so clean reads cannot show positive evidence of the host.
   # This screen therefore only runs when start_from: raw.
   reads: 500000           # reads of raw R1 to screen
-  min_hits_to_confirm: 10 # host mito reads needed before calling CONFIRMED
+  min_hits_to_confirm: 10 # mito reads needed before calling CONFIRMED or MISMATCH
 
 identity_by_platform:
   # INVARIANT I2. There is deliberately no global default. ONT R9/Q12 is ~93.7%

@@ -104,17 +104,23 @@ Also set `flags.host_genus` to your host (`Mus`, `Homo`, …) and point
 
 ### Step 4 — check, then run
 
+Run inside the `premaps` environment from Install, which already holds every tool:
+
 ```bash
-snakemake --use-conda -c 32 -n     # dry run: lists jobs, changes nothing
-snakemake --use-conda -c 32        # run
+conda activate premaps
+snakemake -c 32 -n     # dry run: lists jobs, changes nothing
+snakemake -c 32        # run
 ```
+
+`--use-conda` is not needed. If you add it, Snakemake 9 requires conda 24.7.1 or newer
+and stops at once on an older conda (`conda --version`).
 
 A bad sample sheet aborts before any job starts, naming the offending rows.
 
 ### On a cluster
 
 ```bash
-snakemake --use-conda --profile <your-slurm-profile> -j 100
+snakemake --profile <your-slurm-profile> -j 100   # from inside the premaps env
 ```
 
 ## Output
