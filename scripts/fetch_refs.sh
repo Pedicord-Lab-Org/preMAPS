@@ -3,7 +3,7 @@
 #
 #   bash scripts/fetch_refs.sh panel  [DIR]   # mitogenome panel (GitHub release panel-v1.0)
 #   bash scripts/fetch_refs.sh mouse  [DIR]   # mouse T2T (ENA PRJEB47108)
-#   bash scripts/fetch_refs.sh human  [DIR]   # human T2T-CHM13v2 (NCBI)
+#   bash scripts/fetch_refs.sh human  [DIR]   # UNMASKED T2T-CHM13v2 + PhiX (NCBI), the default host
 #
 # Indexes are BUILT here, never downloaded: a minimap2 .mmi is tied to the
 # minimap2 version that wrote it, and a bwa-mem2 index to its own version.
@@ -64,9 +64,49 @@ MSG
     exit 1
     ;;
 human)
+    # Builds the default host reference: UNMASKED T2T-CHM13v2.0 + PhiX, as one FASTA.
+    #
+    # It must be the unmasked genome. A eukaryote-masked CHM13v2 (hostile mask) is NOT a
+    # human filter: a human read from a masked locus has nothing to align to and passes
+    # through as "microbial". Measured on simulated 2x150 pairs (Hostile/Bowtie2 indexes,
+    # not preMAPS's bwa-mem2), 39% of human reads from the masked loci survived a masked
+    # index, against 0.34% for the unmasked one. The
+    # unmasked CHM13v2.0 is gapless (0 N); the masked copy carries ~1.36 M N, so any N in
+    # the human sequence here is treated as a masked genome and refused.
     mkdir -p "$DIR/host"
-    get "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/009/914/755/GCA_009914755.4_T2T-CHM13v2.0/GCA_009914755.4_T2T-CHM13v2.0_genomic.fna.gz" \
-        "$DIR/host/T2T-CHM13v2.0.fna.gz"
+    CHM="$DIR/host/T2T-CHM13v2.0.fna.gz"
+    PHIX="$DIR/host/phiX174_NC_001422.1.fa"
+    OUT="$DIR/host/T2T-CHM13v2_PhiX.fna"
+    if [[ -s $CHM ]]; then
+        echo "using existing $CHM"
+    else
+        echo "fetching T2T-CHM13v2.0 (NCBI GCA_009914755.4, ~0.9 GB)..."
+        get "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/009/914/755/GCA_009914755.4_T2T-CHM13v2.0/GCA_009914755.4_T2T-CHM13v2.0_genomic.fna.gz" \
+            "$CHM"
+    fi
+    echo "fetching PhiX174 (NC_001422.1)..."
+    get "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_001422.1&rettype=fasta&retmode=text" \
+        "$PHIX"
+    phix_len=$(grep -v '^>' "$PHIX" | tr -d '\n\r' | wc -c)
+    [[ $(head -c 13 "$PHIX") == ">NC_001422.1 " && $phix_len -eq 5386 ]] \
+        || { echo "PhiX download is not NC_001422.1 (5,386 bp): got ${phix_len} bp" >&2; exit 1; }
+
+    echo "checking that the human genome is unmasked..."
+    n_human=$(gzip -dc "$CHM" | grep -v '^>' | tr -cd 'Nn' | wc -c)
+    if (( n_human > 0 )); then
+        echo "REFUSED: $CHM contains $n_human N bases. T2T-CHM13v2.0 is gapless, so this" >&2
+        echo "looks like a masked genome, which lets human reads through. Use the NCBI file." >&2
+        exit 1
+    fi
+
+    { gzip -dc "$CHM"; cat "$PHIX"; } > "$OUT.tmp"
+    for acc in NC_001422.1 CP086569.2 CP068255.2 CP068277.2; do   # PhiX, chrY, chrX, chr1
+        n=$(grep -c "^>$acc " "$OUT.tmp" || true)
+        [[ $n -eq 1 ]] || { echo "expected exactly one >$acc in $OUT.tmp, found $n" >&2; exit 1; }
+    done
+    mv "$OUT.tmp" "$OUT"
+    echo "host reference ready: $OUT ($(grep -c '^>' "$OUT") sequences, unmasked, PhiX appended)"
+    echo "next: bwa-mem2 index $OUT"
     ;;
 *)
     echo "unknown target: $WHAT" >&2; exit 1 ;;

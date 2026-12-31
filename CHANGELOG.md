@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.1.2 (2026-12-31)
+
+**The default human host reference is now one `fetch_refs.sh` actually builds, and it is
+unmasked.** v0.1.0–v0.1.1 set `references.host_fasta` to `mT2T_CHM13v2_PhiX.fna`, a file no
+script produced, and the README described it as "masked T2T-CHM13v2 + PhiX". A masked human
+genome is not a human filter: a human read from a masked locus has nothing to align to and is
+kept as microbial. On simulated 2x150 pairs, 39% of human reads from the masked loci survived
+a masked CHM13v2 index, against 0.34% for the unmasked one.
+
+- `fetch_refs.sh human` now builds `resources/host/T2T-CHM13v2_PhiX.fna`: the unmasked
+  T2T-CHM13v2.0 (NCBI GCA_009914755.4) with PhiX174 NC_001422.1 appended. It checks that
+  PhiX is 5,386 bp and that PhiX, chrX, chrY and chr1 each appear exactly once. It
+  **refuses** a human genome containing any N, because CHM13v2.0 is gapless and N runs mean a
+  masked copy. An existing `T2T-CHM13v2.0.fna.gz` is reused rather than downloaded again.
+- `config.yml` points at that file, with a comment saying never to use a masked human genome.
+- The README no longer implies that clean reads from a human sample are human-free. Invariant
+  I9 means host-aligned reads are never written; some human reads still escape any single
+  alignment pass (0.0855% of simulated pairs against the unmasked index). The simulation used
+  Hostile/Bowtie2 indexes, not preMAPS's `bwa-mem2` pass, so it shows the size of the effect,
+  not preMAPS's own rate.
+
+No pipeline code changed. If you built the old default by hand, check which genome it was:
+a masked one shows N runs (`grep -v '^>' ref.fna | tr -cd N | wc -c` > 0).
+
 ## v0.1.1 (2026-12-31)
 
 **preMAPS moved to the lab organisation:** <https://github.com/Pedicord-Lab-Org/preMAPS>.

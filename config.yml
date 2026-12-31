@@ -9,8 +9,12 @@ references:
   # T2T is the default. If you are adding samples to an existing dataset, use
   # whichever genome that dataset was filtered with instead: mixing reference
   # versions within one dataset makes host-removal rates incomparable.
-  host_fasta: resources/host/mT2T_CHM13v2_PhiX.fna
-  host_bwa_index: resources/host/mT2T_CHM13v2_PhiX.fna
+  #
+  # The default is UNMASKED T2T-CHM13v2 + PhiX, built by `fetch_refs.sh human`. Never point
+  # this at a eukaryote-masked human genome: human reads from the masked loci cannot align
+  # to it and end up in the clean reads (see README "Scope").
+  host_fasta: resources/host/T2T-CHM13v2_PhiX.fna
+  host_bwa_index: resources/host/T2T-CHM13v2_PhiX.fna
 
 phix_contig: NC_001422.1
 

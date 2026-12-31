@@ -57,6 +57,12 @@ bash scripts/fetch_refs.sh human      # or: mouse
 bwa-mem2 index resources/host/<your_host>.fna
 ```
 
+`fetch_refs.sh human` builds the default host reference,
+`resources/host/T2T-CHM13v2_PhiX.fna`: the **unmasked** T2T-CHM13v2.0 from NCBI with PhiX
+appended. It refuses a human genome containing N bases, because CHM13v2.0 is gapless and N
+runs mean a masked copy. **Do not use a eukaryote-masked human genome as the host
+reference** (see [Scope](#scope)).
+
 ### Step 2 — write `samples.tsv`
 
 Tab-separated, one row per sample:
@@ -345,10 +351,24 @@ on both spiked controls and real samples ([`docs/PANEL.md`](docs/PANEL.md)).
 ## Scope
 
 preMAPS is built for **human samples**, and the default host reference is human
-(masked T2T-CHM13v2 + PhiX). Host reads are therefore treated as identifiable human
+(**unmasked** T2T-CHM13v2 + PhiX). Host reads are therefore treated as identifiable human
 genomic data: they are counted and discarded, never written out. A non-human host
 (`host.species: mouse | rat | other`) restores the kept `host/<sample>.cram`, because
 retaining host reads is only acceptable when they are not human. Invariant I9.
+
+**The human reference must be unmasked.** A eukaryote-masked genome (for example one made
+with `hostile mask`) improves fungal read retention on a mouse host, but on a human host it
+is the wrong trade: a human read from a masked locus has nothing to align to and is kept as
+microbial. On simulated 2x150 pairs, 39% of human reads from the masked loci survived a
+masked CHM13v2 index, against 0.34% for the unmasked one.
+
+**Clean reads from a human sample are human-depleted, not human-free.** I9 is about the
+host stream: reads that align to the host are never written. It does not mean that no human
+read reaches `clean/`. No single alignment pass removes every human read. In the same
+simulation, 0.0855% of human read pairs (about 1 in 1,170) survived even the unmasked
+index. Those tests used Hostile/Bowtie2 indexes, not preMAPS's `bwa-mem2` pass, so they show
+the size of the effect rather than preMAPS's own rate. Treat `clean/` reads from human
+samples as identifiable data when you store or share them.
 
 Module 3 detects **non-host eukaryotes via their mitochondria**. It does **not** detect
 bacterial cross-contamination between samples.
